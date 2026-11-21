@@ -21,7 +21,16 @@ into the order dictionary.
 '''
 
 # Your Code Here
-user_orders = None  # Replace this with your solution
+# Build a lookup table {user_id: name} so each order can find its user in O(1)
+user_name_by_id = {user["id"]: user["name"] for user in users}
+
+# Loop over orders (keeps the original order 1, 2, 3) and merge the user's name in
+user_orders = []
+for order in orders:
+    if order["user_id"] in user_name_by_id:      # inner join: keep only matched rows
+        record = {"id": order["id"], "name": user_name_by_id[order["user_id"]]}
+        record.update(order)                     # copy user_id / price (original dict is untouched)
+        user_orders.append(record)
 
 print("Section 1: List joining")
 print(user_orders)
@@ -49,7 +58,13 @@ Dict structure:
 '''
 
 # Your Code Here
-grouped = None  # Replace this with your solution
+grouped = {}
+for record in user_orders:
+    name = record["name"]
+    if name not in grouped:                      # first time we see this user -> initialise
+        grouped[name] = {"total_price": 0, "order_count": 0}
+    grouped[name]["total_price"] += record["price"]
+    grouped[name]["order_count"] += 1
 
 print("Section 2: List Grouping")
 print(grouped)
@@ -65,7 +80,8 @@ Sort the grouped dictionary by "total_price" in descending order
 '''
 
 # Your Code Here
-sorted_grouped = None  # Replace this with your solution
+# grouped.items() gives (name, stats) tuples; sort them by stats["total_price"], largest first
+sorted_grouped = sorted(grouped.items(), key=lambda item: item[1]["total_price"], reverse=True)
 
 print("Section 3: List Sorting")
 print(sorted_grouped)
@@ -83,7 +99,12 @@ Print the details of the user with the highest total price from the sorted_group
 '''
 
 # Your Code Here
-highest_total_price_user = None  # Replace this with your solution
+top_name, top_stats = sorted_grouped[0]          # first element = highest total_price
+highest_total_price_user = {
+    "name": top_name,
+    "total_price": top_stats["total_price"],
+    "order_count": top_stats["order_count"],
+}
 
 print("Section 4: List Indexing")
 print(highest_total_price_user)
